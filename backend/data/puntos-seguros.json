@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "nombre": "Parque Zaracay (Zona Central)",
+    "lat": -0.2528,
+    "lng": -79.1715
+  },
+  {
+    "id": 2,
+    "nombre": "Recinto Ferial Dr. Alfonso Torres Ordóñez",
+    "lat": -0.2442,
+    "lng": -79.1605
+  },
+  {
+    "id": 3,
+    "nombre": "Parque de la Juventud",
+    "lat": -0.2615,
+    "lng": -79.1658
+  }
+]
