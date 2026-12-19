@@ -17,6 +17,7 @@ const CENTRO_SD = { lat: -0.2537, lng: -79.1719 };
 
 const ETIQUETAS_TIPO = {
   inundacion: 'Inundación',
+  socavon: 'Socavón',
   bloqueo: 'Bloqueo de vía',
   deslave: 'Deslave',
   otro: 'Otro incidente'
@@ -26,6 +27,24 @@ const ETIQUETAS_TIPO = {
 const iconoPuntoSeguro = L.divIcon({
   className: '',
   html: '<div class="pin-seguro" title="Punto seguro">✓</div>',
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+  popupAnchor: [0, -14]
+});
+
+// Ícono naranja/ámbar para socavones documentados
+const iconoSocavon = L.divIcon({
+  className: '',
+  html: '<div class="pin-socavon" title="Socavón documentado">⚠</div>',
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+  popupAnchor: [0, -14]
+});
+
+// Ícono azul-oscuro/alerta para zonas inundables documentadas
+const iconoInundacionCritica = L.divIcon({
+  className: '',
+  html: '<div class="pin-inundacion-critica" title="Zona inundable documentada">≈</div>',
   iconSize: [28, 28],
   iconAnchor: [14, 14],
   popupAnchor: [0, -14]
@@ -127,6 +146,7 @@ export default function MapaRutas() {
   const [gpsCentrado, setGpsCentrado] = useState(0);
   const [reportes, setReportes] = useState([]);
   const [puntosSeguros, setPuntosSeguros] = useState([]);
+  const [puntosCriticos, setPuntosCriticos] = useState([]);
   const [destinoSeleccionado, setDestinoSeleccionado] = useState('auto');
 
   // Estado de la ruta segura dibujada
@@ -214,14 +234,15 @@ export default function MapaRutas() {
     pedirUbicacionGPS(false);
   }, [pedirUbicacionGPS]);
 
-  // Carga reportes recientes y puntos seguros al iniciar
+  // Carga reportes recientes, puntos seguros y puntos críticos documentados al iniciar
   useEffect(() => {
     const controller = new AbortController();
     async function cargarDatosIniciales() {
       try {
-        const [respReportes, respPuntos] = await Promise.all([
+        const [respReportes, respPuntos, respCriticos] = await Promise.all([
           fetch('/api/reportes', { signal: controller.signal }),
-          fetch('/api/puntos-seguros', { signal: controller.signal })
+          fetch('/api/puntos-seguros', { signal: controller.signal }),
+          fetch('/api/puntos-criticos', { signal: controller.signal })
         ]);
         if (!montadoRef.current) return;
         if (respReportes.ok) {
@@ -229,6 +250,9 @@ export default function MapaRutas() {
         }
         if (respPuntos.ok) {
           setPuntosSeguros(await respPuntos.json());
+        }
+        if (respCriticos.ok) {
+          setPuntosCriticos(await respCriticos.json());
         }
       } catch (err) {
         if (err.name === 'AbortError') return;
@@ -476,6 +500,47 @@ export default function MapaRutas() {
             </Marker>
           ))}
 
+          {/* Puntos críticos documentados (socavones e inundaciones registradas) */}
+          {puntosCriticos.map((punto) => (
+            <Marker
+              key={`critico-${punto.id}`}
+              position={[punto.lat, punto.lng]}
+              icon={punto.tipo === 'socavon' ? iconoSocavon : iconoInundacionCritica}
+            >
+              <Popup>
+                <div className="popup-reporte">
+                  <div className="popup-titulo">{punto.nombre}</div>
+                  <div className="popup-badges">
+                    <span className="badge badge-documentado">
+                      {ETIQUETAS_TIPO[punto.tipo] || punto.tipo} documentado
+                    </span>
+                    {punto.gravedad && (
+                      <span className={`badge badge-${punto.gravedad}`}>
+                        Riesgo {punto.gravedad}
+                      </span>
+                    )}
+                  </div>
+                  {punto.sector && (
+                    <div className="popup-hora" style={{ marginBottom: 4 }}>
+                      Sector: {punto.sector}
+                    </div>
+                  )}
+                  <p className="popup-desc">{punto.descripcion}</p>
+                  <div className="popup-hora">
+                    Registro: {punto.fecha_registro} · Fuente:{' '}
+                    {punto.url ? (
+                      <a href={punto.url} target="_blank" rel="noreferrer">
+                        {punto.fuente} ↗
+                      </a>
+                    ) : (
+                      punto.fuente
+                    )}
+                  </div>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+
           {/* Reportes ciudadanos en rojo */}
           {reportes.map((rep) => (
             <CircleMarker
@@ -570,6 +635,22 @@ export default function MapaRutas() {
         </div>
       )}
 
+      {/* Leyenda rápida de marcadores */}
+      <div className="leyenda-mapa" aria-label="Leyenda del mapa">
+        <span>
+          <i className="leyenda-dot dot-seguro" /> Punto seguro
+        </span>
+        <span>
+          <i className="leyenda-dot dot-socavon" /> Socavón
+        </span>
+        <span>
+          <i className="leyenda-dot dot-inundacion" /> Zona inundable
+        </span>
+        <span>
+          <i className="leyenda-dot dot-reporte" /> Reporte en vivo
+        </span>
+      </div>
+
       {/* Botones principales */}
       <div className="barra-acciones">
         <button
@@ -609,6 +690,7 @@ export default function MapaRutas() {
                   onChange={(e) => setTipo(e.target.value)}
                 >
                   <option value="inundacion">Inundación</option>
+                  <option value="socavon">Socavón</option>
                   <option value="bloqueo">Bloqueo de vía</option>
                   <option value="deslave">Deslave</option>
                   <option value="otro">Otro</option>

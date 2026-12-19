@@ -1,0 +1,80 @@
+[
+  {
+    "id": "crit-1",
+    "tipo": "socavon",
+    "nombre": "Socavón Av. Esmeraldas y Av. Los Colonos (Sueño de Bolívar)",
+    "sector": "Av. Esmeraldas / Redondel Sueño de Bolívar",
+    "gravedad": "alta",
+    "fecha_registro": "2026-12-02",
+    "descripcion": "Socavón de gran magnitud por colapso de drenaje y alcantarillado donde cayó un bus interprovincial el 2 de diciembre de 2026; el COE ordenó reparación inmediata.",
+    "fuente": "El Comercio / COE Santo Domingo",
+    "url": "https://www.elcomercio.com/actualidad/ecuador/dos-muertos-y-13-heridos-caida-bus-socavon-santo-domingo-tsachilas/",
+    "lat": -0.23969,
+    "lng": -79.16936
+  },
+  {
+    "id": "crit-2",
+    "tipo": "socavon",
+    "nombre": "Socavón Calle Augusto Serrano Calero (Urb. Los Ángeles)",
+    "sector": "Urbanización Los Ángeles, Bombolí",
+    "gravedad": "alta",
+    "fecha_registro": "2026-03-19",
+    "descripcion": "Hundimiento de calzada en ruta alterna de buses por colapso de tubería antigua; provocó la caída de una volqueta y el reemplazo del colector.",
+    "fuente": "El Diario",
+    "url": "https://www.eldiario.ec/santo-domingo-2/socavon-en-calle-augusto-serrano-obliga-a-reemplazar-tuberia-en-urbanizacion-los-angeles-19032026/",
+    "lat": -0.23685,
+    "lng": -79.16847
+  },
+  {
+    "id": "crit-3",
+    "tipo": "socavon",
+    "nombre": "Afectación vial y socavamiento en Av. Esmeraldas (tramo norte)",
+    "sector": "Av. Esmeraldas, sector Urb. Los Ángeles",
+    "gravedad": "media",
+    "fecha_registro": "2026-10-30",
+    "descripcion": "Tramo vial con socavamientos recurrentes y sistema de drenaje comprometido durante lluvias fuertes; intervención dispuesta por el COE cantonal.",
+    "fuente": "El Diario / Primicias",
+    "url": "https://www.eldiario.ec/seguridad/coe-de-santo-domingo-ordena-reparar-de-manera-inmediata-el-socavon-de-la-avenida-esmeraldas-30102026/",
+    "lat": -0.2366,
+    "lng": -79.16735
+  },
+  {
+    "id": "crit-4",
+    "tipo": "inundacion",
+    "nombre": "Inundación recurrente en Coop. Ciudad Nueva",
+    "sector": "Cooperativa Ciudad Nueva, sector Bombolí",
+    "gravedad": "alta",
+    "fecha_registro": "2025-04-14",
+    "descripcion": "Sector con anegamientos recurrentes en calles y viviendas por desbordamiento de esteros locales durante lluvias intensas.",
+    "fuente": "El Comercio / ECU 911",
+    "url": "https://www.elcomercio.com/actualidad/ecuador/lluvias-provocan-desbordamiento-de-estero-e-inundaciones-en-santo-domingo/",
+    "lat": -0.24369,
+    "lng": -79.19662
+  },
+  {
+    "id": "crit-5",
+    "tipo": "inundacion",
+    "nombre": "Zona inundable Coop. 17 de Diciembre",
+    "sector": "Cooperativa 17 de Diciembre, Abraham Calazacón",
+    "gravedad": "media",
+    "fecha_registro": "2025-04-14",
+    "descripcion": "Sector con reportes frecuentes atendidos por ECU 911 y Bomberos por acumulación de agua y saturación del drenaje pluvial en época invernal.",
+    "fuente": "ECU 911",
+    "url": "https://www.ecu911.gob.ec/el-ecu-911-coordino-la-atencion-de-59-emergencias-por-epoca-invernal-en-el-ultimo-fin-de-semana/",
+    "lat": -0.25794,
+    "lng": -79.18399
+  },
+  {
+    "id": "crit-6",
+    "tipo": "inundacion",
+    "nombre": "Zona inundable Coop. 30 de Julio",
+    "sector": "Cooperativa 30 de Julio, Zaracay",
+    "gravedad": "media",
+    "fecha_registro": "2025-04-14",
+    "descripcion": "Sector urbano con anegamientos reportados al ECU 911 durante precipitaciones fuertes, afectando movilidad e infraestructura cercana.",
+    "fuente": "ECU 911",
+    "url": "https://www.ecu911.gob.ec/el-ecu-911-coordino-la-atencion-de-59-emergencias-por-epoca-invernal-en-el-ultimo-fin-de-semana/",
+    "lat": -0.24947,
+    "lng": -79.16794
+  }
+]

@@ -19,6 +19,7 @@ const verificadorRouter = require('./modulos/verificador');
 const PORT = Number(process.env.PORT) || 3000;
 const UPLOADS_DIR = path.resolve(__dirname, '../uploads');
 const PUNTOS_SEGUROS_PATH = path.resolve(__dirname, '../data/puntos-seguros.json');
+const PUNTOS_CRITICOS_PATH = path.resolve(__dirname, '../data/puntos-criticos.json');
 
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
@@ -50,7 +51,7 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 } // Máximo 10 MB para fotos de celular
 });
 
-const TIPOS_VALIDOS = new Set(['inundacion', 'bloqueo', 'deslave', 'otro']);
+const TIPOS_VALIDOS = new Set(['inundacion', 'socavon', 'bloqueo', 'deslave', 'otro']);
 const GRAVEDADES_VALIDAS = new Set(['baja', 'media', 'alta']);
 
 // ==================== UTILIDADES GEOGRÁFICAS ====================
@@ -102,6 +103,13 @@ function puntoEnAnillo(lng, lat, anillo) {
 function leerPuntosSeguros() {
   const raw = fs.readFileSync(PUNTOS_SEGUROS_PATH, 'utf8');
   return JSON.parse(raw);
+}
+
+function leerPuntosCriticos() {
+  if (!fs.existsSync(PUNTOS_CRITICOS_PATH)) return [];
+  const raw = fs.readFileSync(PUNTOS_CRITICOS_PATH, 'utf8');
+  const parsed = JSON.parse(raw);
+  return Array.isArray(parsed) ? parsed : [];
 }
 
 function obtenerReportesUltimas24h() {
@@ -515,6 +523,17 @@ app.get('/api/puntos-seguros', (_req, res) => {
   }
 });
 
+// GET /api/puntos-criticos - Lee socavones y zonas inundables documentadas en Santo Domingo
+app.get('/api/puntos-criticos', (_req, res) => {
+  try {
+    const puntos = leerPuntosCriticos();
+    res.json(puntos);
+  } catch (error) {
+    console.error('Error al leer puntos críticos:', error);
+    res.status(500).json({ error: 'No se pudieron leer los puntos críticos.' });
+  }
+});
+
 // POST /api/ruta - Calcula una ruta real por calles hacia el punto seguro más cercano o elegido
 app.post('/api/ruta', async (req, res) => {
   try {
@@ -561,15 +580,20 @@ app.post('/api/ruta', async (req, res) => {
       }
     }
 
-    // Arma polígonos a evitar (cuadrados de ~80 m alrededor de reportes de las últimas 24 h)
+    // Arma polígonos a evitar (cuadrados de ~80 m alrededor de reportes de las últimas 24 h y socavones críticos)
     const reportes = obtenerReportesUltimas24h();
     const poligonosReportes = reportes.map((r) => crearCuadradoEvitar(r.lat, r.lng, 80));
+
+    const puntosCriticos = leerPuntosCriticos();
+    const poligonosCriticos = puntosCriticos
+      .filter((p) => p.tipo === 'socavon' || p.gravedad === 'alta')
+      .map((p) => crearCuadradoEvitar(p.lat, p.lng, 80));
 
     // Suma zonas inundadas del simulador si responde
     const poligonosSimulador = await obtenerPoligonosSimulador();
 
     // Excluye polígonos que envuelvan directamente el origen o destino para evitar rechazo de ORS
-    const todosPoligonos = [...poligonosReportes, ...poligonosSimulador].filter((poly) => {
+    const todosPoligonos = [...poligonosReportes, ...poligonosCriticos, ...poligonosSimulador].filter((poly) => {
       const anilloExterior = poly[0];
       if (!Array.isArray(anilloExterior)) return false;
       const cubreOrigen = puntoEnAnillo(origen.lng, origen.lat, anilloExterior);
