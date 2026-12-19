@@ -152,36 +152,194 @@ async function obtenerPoligonosSimulador() {
   }
 }
 
-// Construye una ruta de respaldo en línea recta si OpenRouteService falla
-function construirRutaRespaldo(origen, destino, aviso) {
-  const distancia = Math.round(
-    haversineMetros(origen.lat, origen.lng, destino.lat, destino.lng)
+// Obtiene la clave ORS válida desde variables de entorno (ignorando placeholders)
+function obtenerClaveORS() {
+  const raw = String(process.env.ORS_API_KEY || '').trim();
+  if (!raw || /^(tu[_-]?clave|your[_-]?api|placeholder|changeme)/i.test(raw)) {
+    return null;
+  }
+  return raw;
+}
+
+// Verifica si algún vértice de una ruta LineString cae dentro de los polígonos a evitar
+function detectarPoligonoCruzado(coordsLineString, poligonos) {
+  if (!Array.isArray(coordsLineString) || !Array.isArray(poligonos)) return null;
+  for (const poly of poligonos) {
+    const anillo = poly?.[0];
+    if (!Array.isArray(anillo)) continue;
+    for (const pt of coordsLineString) {
+      if (puntoEnAnillo(pt[0], pt[1], anillo)) {
+        return anillo;
+      }
+    }
+  }
+  return null;
+}
+
+// Consulta ruta peatonal real por calles usando OpenRouteService (soporta avoid_polygons)
+async function consultarOpenRouteService(origen, destino, poligonosEvitar, apiKey) {
+  const bodyORS = {
+    coordinates: [
+      [origen.lng, origen.lat],
+      [destino.lng, destino.lat]
+    ]
+  };
+
+  if (poligonosEvitar.length > 0) {
+    bodyORS.options = {
+      avoid_polygons: {
+        type: 'MultiPolygon',
+        coordinates: poligonosEvitar
+      }
+    };
+  }
+
+  const respORS = await fetch(
+    'https://api.openrouteservice.org/v2/directions/foot-walking/geojson',
+    {
+      method: 'POST',
+      headers: {
+        Authorization: apiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(bodyORS),
+      signal: AbortSignal.timeout(9000)
+    }
   );
-  // Velocidad promedio caminando ~1.3 m/s
-  const duracion = Math.max(1, Math.round(distancia / 1.3));
+
+  if (!respORS.ok) {
+    const detalle = await respORS.text().catch(() => '');
+    throw new Error(`OpenRouteService respondió ${respORS.status}: ${detalle.slice(0, 200)}`);
+  }
+
+  const geojson = await respORS.json();
+  const feature = geojson?.features?.[0];
+  const coords = feature?.geometry?.coordinates;
+  if (!Array.isArray(coords) || coords.length < 2) {
+    throw new Error('OpenRouteService no devolvió una geometría de ruta válida.');
+  }
+
+  const summary = feature?.properties?.summary || {};
+  const distancia_m = Math.round(summary.distance ?? 0);
+  const duracion_s = Math.round(summary.duration ?? distancia_m / 1.3);
 
   return {
-    destino,
-    ruta: {
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          properties: { respaldo: true },
-          geometry: {
-            type: 'LineString',
-            coordinates: [
-              [origen.lng, origen.lat],
-              [destino.lng, destino.lat]
-            ]
-          }
-        }
-      ]
-    },
-    distancia_m: distancia,
-    duracion_s: duracion,
-    aviso
+    ruta: geojson,
+    distancia_m,
+    duracion_s,
+    proveedor: 'OpenRouteService',
+    zonasEvitadas: poligonosEvitar.length
   };
+}
+
+// Consulta ruta peatonal real por calles en servidores públicos OSRM (OpenStreetMap)
+async function pedirRutaOSRM(puntosCoord) {
+  const listaCoords = puntosCoord.map(([lng, lat]) => `${lng},${lat}`).join(';');
+  const endpoints = [
+    {
+      url: `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${listaCoords}?overview=full&geometries=geojson`,
+      esPeatonal: true
+    },
+    {
+      url: `https://router.project-osrm.org/route/v1/foot/${listaCoords}?overview=full&geometries=geojson`,
+      esPeatonal: false
+    }
+  ];
+
+  let ultimoError = null;
+  for (const endpoint of endpoints) {
+    try {
+      const resp = await fetch(endpoint.url, { signal: AbortSignal.timeout(9000) });
+      if (!resp.ok) {
+        ultimoError = new Error(`OSRM respondió ${resp.status}`);
+        continue;
+      }
+      const data = await resp.json();
+      const route = data?.routes?.[0];
+      const coords = route?.geometry?.coordinates;
+      if (data?.code !== 'Ok' || !Array.isArray(coords) || coords.length < 2) {
+        ultimoError = new Error(`OSRM sin ruta válida (${data?.code || 'desconocido'})`);
+        continue;
+      }
+
+      const distancia_m = Math.round(route.distance);
+      // En el servidor FOSSGIS la duración ya es peatonal; en el mirror general se estima a ~1.3 m/s
+      const duracion_s = endpoint.esPeatonal
+        ? Math.max(1, Math.round(route.duration))
+        : Math.max(1, Math.round(distancia_m / 1.3));
+
+      return {
+        ruta: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { proveedor: 'OpenStreetMap (OSRM)' },
+              geometry: route.geometry
+            }
+          ]
+        },
+        distancia_m,
+        duracion_s,
+        proveedor: 'OpenStreetMap (OSRM)'
+      };
+    } catch (err) {
+      ultimoError = err;
+    }
+  }
+
+  throw ultimoError || new Error('No fue posible contactar el servicio de rutas.');
+}
+
+// Calcula una ruta real con OSRM e intenta rodear por calles si cruza una zona reportada/inundada
+async function consultarRutaOSRM(origen, destino, poligonosEvitar) {
+  const directa = await pedirRutaOSRM([
+    [origen.lng, origen.lat],
+    [destino.lng, destino.lat]
+  ]);
+
+  if (poligonosEvitar.length === 0) {
+    return { ...directa, zonasEvitadas: 0, cruzaRiesgo: false };
+  }
+
+  const coordsBase = directa.ruta.features[0].geometry.coordinates;
+  const anilloCruzado = detectarPoligonoCruzado(coordsBase, poligonosEvitar);
+  if (!anilloCruzado) {
+    return { ...directa, zonasEvitadas: poligonosEvitar.length, cruzaRiesgo: false };
+  }
+
+  // Calcula centro del polígono bloqueado y prueba un punto de desvío lateral por calles (~160 m)
+  const centroLng =
+    anilloCruzado.reduce((acc, p) => acc + p[0], 0) / anilloCruzado.length;
+  const centroLat =
+    anilloCruzado.reduce((acc, p) => acc + p[1], 0) / anilloCruzado.length;
+
+  const dx = destino.lng - origen.lng;
+  const dy = destino.lat - origen.lat;
+  const norm = Math.hypot(dx, dy) || 1;
+  const offsetDeg = 160 / 111320;
+  const candidatos = [
+    [centroLng - (dy / norm) * offsetDeg, centroLat + (dx / norm) * offsetDeg],
+    [centroLng + (dy / norm) * offsetDeg, centroLat - (dx / norm) * offsetDeg]
+  ];
+
+  for (const waypoint of candidatos) {
+    try {
+      const desvio = await pedirRutaOSRM([
+        [origen.lng, origen.lat],
+        waypoint,
+        [destino.lng, destino.lat]
+      ]);
+      const coordsDesvio = desvio.ruta.features[0].geometry.coordinates;
+      if (!detectarPoligonoCruzado(coordsDesvio, poligonosEvitar)) {
+        return { ...desvio, zonasEvitadas: poligonosEvitar.length, cruzaRiesgo: false };
+      }
+    } catch {
+      // Intenta con el siguiente desvío candidato
+    }
+  }
+
+  return { ...directa, zonasEvitadas: 0, cruzaRiesgo: true };
 }
 
 // ==================== MÓDULOS DE COMPAÑEROS ====================
@@ -357,7 +515,7 @@ app.get('/api/puntos-seguros', (_req, res) => {
   }
 });
 
-// POST /api/ruta - Calcula la ruta segura al punto seguro más cercano evitando reportes y zonas inundadas
+// POST /api/ruta - Calcula una ruta real por calles hacia el punto seguro más cercano o elegido
 app.post('/api/ruta', async (req, res) => {
   try {
     const lat = Number.parseFloat(req.body?.origen?.lat);
@@ -374,14 +532,32 @@ app.post('/api/ruta', async (req, res) => {
       return res.status(500).json({ error: 'No hay puntos seguros configurados.' });
     }
 
-    // Selecciona el punto seguro más cercano por distancia Haversine
-    let destino = puntosSeguros[0];
-    let menorDistancia = Infinity;
-    for (const punto of puntosSeguros) {
-      const d = haversineMetros(origen.lat, origen.lng, punto.lat, punto.lng);
-      if (d < menorDistancia) {
-        menorDistancia = d;
-        destino = punto;
+    // Permite elegir un destino específico (destinoId o destino { lat, lng }) o usar el punto seguro más cercano
+    let destino = null;
+    if (req.body?.destinoId !== undefined && req.body?.destinoId !== null && req.body?.destinoId !== '') {
+      const idBuscado = Number(req.body.destinoId);
+      destino = puntosSeguros.find((p) => Number(p.id) === idBuscado) || null;
+      if (!destino) {
+        return res.status(404).json({ error: 'El punto seguro seleccionado no existe.' });
+      }
+    } else if (
+      Number.isFinite(Number.parseFloat(req.body?.destino?.lat)) &&
+      Number.isFinite(Number.parseFloat(req.body?.destino?.lng))
+    ) {
+      destino = {
+        id: 'personalizado',
+        nombre: String(req.body?.destino?.nombre || 'Destino seleccionado'),
+        lat: Number.parseFloat(req.body.destino.lat),
+        lng: Number.parseFloat(req.body.destino.lng)
+      };
+    } else {
+      let menorDistancia = Infinity;
+      for (const punto of puntosSeguros) {
+        const d = haversineMetros(origen.lat, origen.lng, punto.lat, punto.lng);
+        if (d < menorDistancia) {
+          menorDistancia = d;
+          destino = punto;
+        }
       }
     }
 
@@ -401,85 +577,63 @@ app.post('/api/ruta', async (req, res) => {
       return !cubreOrigen && !cubreDestino;
     });
 
-    const apiKey = process.env.ORS_API_KEY;
-    if (!apiKey) {
-      return res.json(
-        construirRutaRespaldo(
+    // 1. Intenta primero OpenRouteService si ORS_API_KEY está configurada
+    const apiKey = obtenerClaveORS();
+    if (apiKey) {
+      try {
+        const resultadoORS = await consultarOpenRouteService(
           origen,
           destino,
-          'Ruta aproximada en línea recta (falta configurar ORS_API_KEY en el servidor).'
-        )
-      );
-    }
-
-    const bodyORS = {
-      coordinates: [
-        [origen.lng, origen.lat],
-        [destino.lng, destino.lat]
-      ]
-    };
-
-    if (todosPoligonos.length > 0) {
-      bodyORS.options = {
-        avoid_polygons: {
-          type: 'MultiPolygon',
-          coordinates: todosPoligonos
-        }
-      };
-    }
-
-    try {
-      const respORS = await fetch(
-        'https://api.openrouteservice.org/v2/directions/foot-walking/geojson',
-        {
-          method: 'POST',
-          headers: {
-            Authorization: apiKey,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(bodyORS),
-          signal: AbortSignal.timeout(8000)
-        }
-      );
-
-      if (!respORS.ok) {
-        const detalle = await respORS.text().catch(() => '');
-        console.warn(`OpenRouteService respondió ${respORS.status}: ${detalle}`);
-        return res.json(
-          construirRutaRespaldo(
-            origen,
-            destino,
-            'No se pudo calcular la ruta por calles; se muestra ruta directa al punto seguro.'
-          )
+          todosPoligonos,
+          apiKey
         );
+        const aviso =
+          todosPoligonos.length > 0
+            ? `Ruta peatonal por calles reales evitando ${todosPoligonos.length} zona(s) de riesgo.`
+            : null;
+
+        return res.json({
+          origen,
+          destino,
+          ruta: resultadoORS.ruta,
+          distancia_m: resultadoORS.distancia_m,
+          duracion_s: resultadoORS.duracion_s,
+          proveedor: resultadoORS.proveedor,
+          aviso
+        });
+      } catch (errORS) {
+        console.warn('OpenRouteService falló, intentando respaldo de calles reales (OSRM):', errORS.message);
+      }
+    }
+
+    // 2. Respaldo de rutas REALES por calles (OpenStreetMap / OSRM), nunca línea recta
+    try {
+      const resultadoOSRM = await consultarRutaOSRM(origen, destino, todosPoligonos);
+      let aviso = null;
+      if (resultadoOSRM.cruzaRiesgo) {
+        aviso =
+          'Ruta trazada por calles reales, pero existe una zona reportada cerca del trayecto. Extrema precauciones.';
+      } else if (resultadoOSRM.zonasEvitadas > 0) {
+        aviso = `Ruta peatonal por calles reales evitando ${resultadoOSRM.zonasEvitadas} zona(s) reportada(s).`;
+      } else if (!apiKey) {
+        aviso = 'Ruta peatonal por calles reales vía OpenStreetMap.';
       }
 
-      const geojson = await respORS.json();
-      const summary = geojson?.features?.[0]?.properties?.summary || {};
-      const distancia_m = Math.round(summary.distance ?? menorDistancia);
-      const duracion_s = Math.round(summary.duration ?? distancia_m / 1.3);
-
-      const aviso =
-        todosPoligonos.length > 0
-          ? `Ruta calculada evitando ${todosPoligonos.length} zona(s) reportada(s) o inundada(s).`
-          : null;
-
       return res.json({
+        origen,
         destino,
-        ruta: geojson,
-        distancia_m,
-        duracion_s,
+        ruta: resultadoOSRM.ruta,
+        distancia_m: resultadoOSRM.distancia_m,
+        duracion_s: resultadoOSRM.duracion_s,
+        proveedor: resultadoOSRM.proveedor,
         aviso
       });
-    } catch (errORS) {
-      console.warn('Fallo al contactar OpenRouteService:', errORS.message);
-      return res.json(
-        construirRutaRespaldo(
-          origen,
-          destino,
-          'Servicio de rutas no disponible temporalmente; se muestra ruta directa al punto seguro.'
-        )
-      );
+    } catch (errOSRM) {
+      console.error('Servicios externos de rutas no disponibles:', errOSRM.message);
+      return res.status(503).json({
+        error:
+          'El servicio externo de rutas no está disponible en este momento. No se pudo calcular una ruta real por calles; verifica tu conexión e intenta nuevamente.'
+      });
     }
   } catch (error) {
     console.error('Error en POST /api/ruta:', error);

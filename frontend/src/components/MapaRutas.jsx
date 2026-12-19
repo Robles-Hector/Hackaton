@@ -83,7 +83,7 @@ function formatearHora(fechaIso) {
   }
 }
 
-// Recentra el mapa una vez cuando llega el GPS del navegador
+// Recentra el mapa cuando se solicita ubicar al usuario
 function CentrarEnUbicacion({ posicion, activar }) {
   const map = useMap();
   useEffect(() => {
@@ -94,7 +94,25 @@ function CentrarEnUbicacion({ posicion, activar }) {
   return null;
 }
 
-// Permite tocar el mapa para mover el punto de referencia (útil en pruebas y demo)
+// Encuadra automáticamente la ruta real trazada por calles
+function AjustarVistaRuta({ ruta, version }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!ruta) return;
+    try {
+      const capa = L.geoJSON(ruta);
+      const bounds = capa.getBounds();
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [50, 70], maxZoom: 16 });
+      }
+    } catch {
+      // Si la geometría no es encuadrable, mantiene la vista actual
+    }
+  }, [ruta, version, map]);
+  return null;
+}
+
+// Permite tocar el mapa para mover el punto de origen o de reporte
 function SelectorUbicacionMapa({ onSeleccionar }) {
   useMapEvents({
     click(e) {
@@ -106,14 +124,16 @@ function SelectorUbicacionMapa({ onSeleccionar }) {
 
 export default function MapaRutas() {
   const [ubicacion, setUbicacion] = useState(CENTRO_SD);
-  const [gpsCentrado, setGpsCentrado] = useState(false);
+  const [gpsCentrado, setGpsCentrado] = useState(0);
   const [reportes, setReportes] = useState([]);
   const [puntosSeguros, setPuntosSeguros] = useState([]);
+  const [destinoSeleccionado, setDestinoSeleccionado] = useState('auto');
 
   // Estado de la ruta segura dibujada
   const [rutaData, setRutaData] = useState(null);
   const [rutaVersion, setRutaVersion] = useState(0);
   const [calculandoRuta, setCalculandoRuta] = useState(false);
+  const [errorRuta, setErrorRuta] = useState('');
 
   // Banner flotante de avisos en tiempo real
   const [banner, setBanner] = useState(null);
@@ -126,58 +146,84 @@ export default function MapaRutas() {
   const [fotoPreview, setFotoPreview] = useState(null);
   const [enviandoReporte, setEnviandoReporte] = useState(false);
 
-  // Referencias para acceder al estado actualizado dentro del listener de Socket.IO
+  // Referencias para acceder al estado actualizado dentro de Socket.IO
   const ubicacionRef = useRef(ubicacion);
+  const destinoRef = useRef(destinoSeleccionado);
   const rutaActivaRef = useRef(false);
   const timerBannerRef = useRef(null);
+  const montadoRef = useRef(true);
 
   useEffect(() => {
     ubicacionRef.current = ubicacion;
   }, [ubicacion]);
 
   useEffect(() => {
+    destinoRef.current = destinoSeleccionado;
+  }, [destinoSeleccionado]);
+
+  useEffect(() => {
     rutaActivaRef.current = Boolean(rutaData);
   }, [rutaData]);
 
-  const mostrarBanner = useCallback((texto, tipoBanner = 'info', duracionMs = 4500) => {
-    setBanner({ texto, tipo: tipoBanner });
-    if (timerBannerRef.current) clearTimeout(timerBannerRef.current);
-    timerBannerRef.current = setTimeout(() => setBanner(null), duracionMs);
-  }, []);
-
-  // Limpia el timer del banner al desmontar
   useEffect(() => {
+    montadoRef.current = true;
     return () => {
+      montadoRef.current = false;
       if (timerBannerRef.current) clearTimeout(timerBannerRef.current);
     };
   }, []);
 
-  // Pide ubicación del navegador; si falla o se niega, mantiene el centro de Santo Domingo
-  useEffect(() => {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setUbicacion({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude
-        });
-        setGpsCentrado(true);
-      },
-      () => {
-        // Sin permiso GPS: se queda en el centro de Santo Domingo
-      },
-      { enableHighAccuracy: true, timeout: 7000 }
-    );
+  const mostrarBanner = useCallback((texto, tipoBanner = 'info', duracionMs = 4500) => {
+    setBanner({ texto, tipo: tipoBanner });
+    if (timerBannerRef.current) clearTimeout(timerBannerRef.current);
+    timerBannerRef.current = setTimeout(() => {
+      if (montadoRef.current) setBanner(null);
+    }, duracionMs);
   }, []);
+
+  const pedirUbicacionGPS = useCallback(
+    (mostrarAvisoError = false) => {
+      if (!navigator.geolocation) {
+        if (mostrarAvisoError) {
+          mostrarBanner('Tu navegador no soporta GPS; usando centro de Santo Domingo.', 'info');
+        }
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (!montadoRef.current) return;
+          setUbicacion({
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude
+          });
+          setGpsCentrado((v) => v + 1);
+        },
+        () => {
+          if (mostrarAvisoError && montadoRef.current) {
+            mostrarBanner('No se pudo obtener tu GPS. Puedes tocar cualquier calle en el mapa.', 'info');
+          }
+        },
+        { enableHighAccuracy: true, timeout: 7000 }
+      );
+    },
+    [mostrarBanner]
+  );
+
+  // Solicita GPS al montar
+  useEffect(() => {
+    pedirUbicacionGPS(false);
+  }, [pedirUbicacionGPS]);
 
   // Carga reportes recientes y puntos seguros al iniciar
   useEffect(() => {
+    const controller = new AbortController();
     async function cargarDatosIniciales() {
       try {
         const [respReportes, respPuntos] = await Promise.all([
-          fetch('/api/reportes'),
-          fetch('/api/puntos-seguros')
+          fetch('/api/reportes', { signal: controller.signal }),
+          fetch('/api/puntos-seguros', { signal: controller.signal })
         ]);
+        if (!montadoRef.current) return;
         if (respReportes.ok) {
           setReportes(await respReportes.json());
         }
@@ -185,27 +231,47 @@ export default function MapaRutas() {
           setPuntosSeguros(await respPuntos.json());
         }
       } catch (err) {
+        if (err.name === 'AbortError') return;
         console.error('Error cargando datos iniciales:', err);
         mostrarBanner('No se pudo conectar con el servidor.', 'error');
       }
     }
     cargarDatosIniciales();
+    return () => controller.abort();
   }, [mostrarBanner]);
 
-  // Calcula la ruta segura hacia el punto seguro más cercano
+  // Calcula la ruta segura real por calles hacia el destino elegido o el punto seguro más cercano
   const calcularRuta = useCallback(
-    async (origenParam, esRecalculo = false) => {
+    async (origenParam, esRecalculo = false, destinoOverride = undefined) => {
       const origen = origenParam || ubicacionRef.current;
+      const destinoActual = destinoOverride !== undefined ? destinoOverride : destinoRef.current;
+
       setCalculandoRuta(true);
+      setErrorRuta('');
       try {
+        const payload = { origen };
+        if (destinoActual && destinoActual !== 'auto') {
+          payload.destinoId = Number(destinoActual);
+        }
+
         const resp = await fetch('/api/ruta', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ origen })
+          body: JSON.stringify(payload)
         });
-        if (!resp.ok) throw new Error('Error calculando ruta');
+        const data = await resp.json().catch(() => ({}));
 
-        const data = await resp.json();
+        if (!resp.ok) {
+          setRutaData(null);
+          const mensajeError =
+            data.error ||
+            'El servicio externo de rutas no está disponible en este momento.';
+          setErrorRuta(mensajeError);
+          mostrarBanner(mensajeError, 'error', 6500);
+          return;
+        }
+
+        if (!montadoRef.current) return;
         setRutaData(data);
         setRutaVersion((v) => v + 1);
 
@@ -214,9 +280,14 @@ export default function MapaRutas() {
         }
       } catch (err) {
         console.error('Error al calcular ruta:', err);
-        mostrarBanner('No se pudo calcular la ruta segura.', 'error');
+        if (!montadoRef.current) return;
+        setRutaData(null);
+        const mensajeError =
+          'No se pudo conectar con el servicio de rutas. Verifica tu conexión e intenta nuevamente.';
+        setErrorRuta(mensajeError);
+        mostrarBanner(mensajeError, 'error', 6500);
       } finally {
-        setCalculandoRuta(false);
+        if (montadoRef.current) setCalculandoRuta(false);
       }
     },
     [mostrarBanner]
@@ -285,17 +356,51 @@ export default function MapaRutas() {
       if (!resp.ok) throw new Error('Error al enviar el reporte');
 
       cerrarModal();
-      mostrarBanner('Reporte enviado correctamente.', 'exito');
+      mostrarBanner('Reporte enviado y visible en el mapa.', 'exito');
     } catch (err) {
       console.error('Error enviando reporte:', err);
       mostrarBanner('No se pudo enviar el reporte. Intenta de nuevo.', 'error');
     } finally {
-      setEnviandoReporte(false);
+      if (montadoRef.current) setEnviandoReporte(false);
     }
   };
 
   return (
     <div className="mapa-vista">
+      {/* Barra superior compacta de destino seguro y ubicación */}
+      <div className="barra-destino">
+        <label htmlFor="selector-destino" className="barra-destino-label">
+          Destino seguro:
+        </label>
+        <select
+          id="selector-destino"
+          className="barra-destino-select"
+          value={destinoSeleccionado}
+          onChange={(e) => {
+            const nuevoDestino = e.target.value;
+            setDestinoSeleccionado(nuevoDestino);
+            if (rutaData) {
+              calcularRuta(ubicacion, false, nuevoDestino);
+            }
+          }}
+        >
+          <option value="auto">Punto seguro más cercano (automático)</option>
+          {puntosSeguros.map((p) => (
+            <option key={p.id} value={String(p.id)}>
+              {p.nombre}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className="btn-gps"
+          title="Volver a mi ubicación GPS"
+          onClick={() => pedirUbicacionGPS(true)}
+        >
+          Mi GPS
+        </button>
+      </div>
+
       {banner && (
         <div className={`banner-alerta ${banner.tipo}`} role="status">
           {banner.texto}
@@ -314,9 +419,9 @@ export default function MapaRutas() {
           />
 
           <CentrarEnUbicacion posicion={ubicacion} activar={gpsCentrado} />
+          <AjustarVistaRuta ruta={rutaData?.ruta} version={rutaVersion} />
           <SelectorUbicacionMapa
             onSeleccionar={(pos) => {
-              setGpsCentrado(false);
               setUbicacion(pos);
             }}
           />
@@ -333,9 +438,13 @@ export default function MapaRutas() {
             }}
           >
             <Popup>
-              <strong>Tu ubicación</strong>
+              <strong>Tu punto de origen</strong>
               <br />
-              <small>Toca cualquier punto del mapa si quieres moverla.</small>
+              <small>
+                {ubicacion.lat.toFixed(5)}, {ubicacion.lng.toFixed(5)}
+              </small>
+              <br />
+              <small>Toca cualquier calle del mapa si quieres moverlo.</small>
             </Popup>
           </CircleMarker>
 
@@ -347,9 +456,22 @@ export default function MapaRutas() {
               icon={iconoPuntoSeguro}
             >
               <Popup>
-                <strong>{punto.nombre}</strong>
-                <br />
-                <span style={{ color: '#15803d', fontWeight: 600 }}>Punto seguro</span>
+                <div className="popup-seguro">
+                  <strong>{punto.nombre}</strong>
+                  <div style={{ color: '#15803d', fontWeight: 600, margin: '2px 0 6px' }}>
+                    Punto seguro
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-popup-ruta"
+                    onClick={() => {
+                      setDestinoSeleccionado(String(punto.id));
+                      calcularRuta(ubicacion, false, String(punto.id));
+                    }}
+                  >
+                    Calcular ruta hasta aquí
+                  </button>
+                </div>
               </Popup>
             </Marker>
           ))}
@@ -390,18 +512,37 @@ export default function MapaRutas() {
             </CircleMarker>
           ))}
 
-          {/* Ruta segura dibujada en azul */}
+          {/* Ruta segura real dibujada por calles en azul */}
           {rutaData?.ruta && (
             <GeoJSON
               key={`ruta-${rutaVersion}`}
               data={rutaData.ruta}
-              style={{ color: '#2563eb', weight: 5, opacity: 0.9 }}
+              style={{ color: '#2563eb', weight: 5, opacity: 0.92 }}
             />
           )}
         </MapContainer>
       </div>
 
-      {/* Tarjeta resumen de la ruta segura */}
+      {/* Tarjeta de error explícito si falla el servicio de rutas (sin línea recta falsa) */}
+      {errorRuta && !rutaData && (
+        <div className="ruta-tarjeta ruta-tarjeta-error" role="alert">
+          <div className="ruta-tarjeta-header">
+            <div className="ruta-destino" style={{ color: '#991b1b' }}>
+              No se pudo calcular la ruta real
+            </div>
+            <button
+              type="button"
+              className="btn-cerrar-sm"
+              onClick={() => setErrorRuta('')}
+            >
+              Cerrar
+            </button>
+          </div>
+          <p style={{ fontSize: '0.84rem', color: '#7f1d1d', lineHeight: 1.4 }}>{errorRuta}</p>
+        </div>
+      )}
+
+      {/* Tarjeta resumen de la ruta segura real */}
       {rutaData && (
         <div className="ruta-tarjeta">
           <div className="ruta-tarjeta-header">
@@ -415,9 +556,16 @@ export default function MapaRutas() {
             </button>
           </div>
           <div className="ruta-metricas">
-            <span>Distancia: {formatearDistancia(rutaData.distancia_m)}</span>
-            <span>Tiempo: {formatearDuracion(rutaData.duracion_s)}</span>
+            <span>
+              <strong>Distancia:</strong> {formatearDistancia(rutaData.distancia_m)}
+            </span>
+            <span>
+              <strong>Tiempo:</strong> {formatearDuracion(rutaData.duracion_s)}
+            </span>
           </div>
+          {rutaData.proveedor && (
+            <div className="ruta-proveedor">Trazado por calles: {rutaData.proveedor}</div>
+          )}
           {rutaData.aviso && <div className="ruta-aviso">{rutaData.aviso}</div>}
         </div>
       )}

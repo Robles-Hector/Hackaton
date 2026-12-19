@@ -7,7 +7,7 @@ const path = require('path');
 const router = express.Router();
 
 const RUTA_ZONAS = path.join(__dirname, '..', '..', 'data', 'zonas.geojson');
-const LAT = -0.2537; // centro aproximado de Santo Domingo
+const LAT = -0.2537; // centro aproximado de Santo Domingo de los Tsáchilas
 const LNG = -79.1719;
 const TREINTA_MIN = 30 * 60 * 1000;
 
@@ -15,12 +15,12 @@ let cachePronostico = null;
 let horaCache = 0;
 
 // Se lee el archivo en cada pedido para que los cambios en zonas.geojson
-// se vean sin reiniciar el servidor
+// se reflejen sin reiniciar el servidor
 function leerZonas() {
   return JSON.parse(fs.readFileSync(RUTA_ZONAS, 'utf8'));
 }
 
-// Nivel según cuánto pasa la lluvia del umbral de la zona
+// Nivel según cuánto supera la lluvia al umbral estimado de la zona
 function calcularNivel(lluvia, umbral) {
   const exceso = lluvia - umbral;
   if (exceso < 20) return 'bajo';
@@ -28,34 +28,55 @@ function calcularNivel(lluvia, umbral) {
   return 'alto';
 }
 
+const PESO_NIVEL = { alto: 3, medio: 2, bajo: 1 };
+
 function fechaEcuador() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' });
 }
 
 // GET /api/simulador/zonas?lluvia_mm=80
 router.get('/zonas', (req, res) => {
-  const lluvia = Number(req.query.lluvia_mm);
+  const lluvia = req.query.lluvia_mm === undefined ? 0 : Number(req.query.lluvia_mm);
   if (!Number.isFinite(lluvia) || lluvia < 0) {
     return res.status(400).json({ error: 'lluvia_mm debe ser un número mayor o igual a 0' });
   }
 
   try {
     const zonas = leerZonas();
+    const resumen = { alto: 0, medio: 0, bajo: 0 };
+
     const afectadas = zonas.features
       .filter((f) => lluvia >= Number(f.properties.umbral_mm))
-      .map((f) => ({
-        ...f,
-        properties: {
-          ...f.properties,
-          nivel: calcularNivel(lluvia, Number(f.properties.umbral_mm)),
-        },
-      }));
+      .map((f) => {
+        const umbral = Number(f.properties.umbral_mm);
+        const exceso_mm = Math.round((lluvia - umbral) * 10) / 10;
+        const nivel = calcularNivel(lluvia, umbral);
+        resumen[nivel] += 1;
+
+        return {
+          ...f,
+          properties: {
+            ...f.properties,
+            nivel,
+            exceso_mm
+          }
+        };
+      })
+      // Ordena primero las zonas de mayor riesgo para destacarlas en la interfaz
+      .sort((a, b) => {
+        const diffNivel =
+          (PESO_NIVEL[b.properties.nivel] || 0) - (PESO_NIVEL[a.properties.nivel] || 0);
+        if (diffNivel !== 0) return diffNivel;
+        return (b.properties.exceso_mm || 0) - (a.properties.exceso_mm || 0);
+      });
 
     res.json({
       type: 'FeatureCollection',
       lluvia_mm: lluvia,
       total_zonas: zonas.features.length,
-      features: afectadas,
+      resumen,
+      es_simulacion_referencial: true,
+      features: afectadas
     });
   } catch (error) {
     console.error('Error leyendo zonas.geojson:', error.message);
@@ -64,7 +85,7 @@ router.get('/zonas', (req, res) => {
 });
 
 // GET /api/simulador/pronostico
-router.get('/pronostico', async (req, res) => {
+router.get('/pronostico', async (_req, res) => {
   const ahora = Date.now();
   if (cachePronostico && ahora - horaCache < TREINTA_MIN) {
     return res.json(cachePronostico);
@@ -86,17 +107,18 @@ router.get('/pronostico', async (req, res) => {
     cachePronostico = {
       lluvia_24h_mm: Math.round(lluvia * 10) / 10,
       fecha: datos.daily.time[0],
-      aviso: null,
+      fuente: 'Open-Meteo (datos meteorológicos)',
+      aviso: null
     };
     horaCache = ahora;
     res.json(cachePronostico);
   } catch (error) {
     console.error('Error del pronóstico:', error.message);
-    // Respaldo para que la demo no se caiga
     res.json({
       lluvia_24h_mm: 0,
       fecha: fechaEcuador(),
-      aviso: 'No se pudo obtener el pronóstico. Mueve la barra a mano.',
+      fuente: 'No disponible',
+      aviso: 'No se pudo obtener el pronóstico real de hoy. Puedes probar escenarios moviendo la barra manualmente.'
     });
   }
 });

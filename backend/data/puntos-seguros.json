@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "nombre": "Parque Zaracay (Zona Central)",
+    "nombre": "Parque Zaracay (Centro)",
     "lat": -0.2528,
     "lng": -79.1715
   },
@@ -16,5 +16,17 @@
     "nombre": "Parque de la Juventud",
     "lat": -0.2615,
     "lng": -79.1658
+  },
+  {
+    "id": 4,
+    "nombre": "Terminal Terrestre de Santo Domingo",
+    "lat": -0.2498,
+    "lng": -79.1538
+  },
+  {
+    "id": 5,
+    "nombre": "Parque Ecológico Bombolí (Zona Alta)",
+    "lat": -0.2485,
+    "lng": -79.1802
   }
 ]

@@ -4,45 +4,168 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "zona-ejemplo-1",
-        "nombre": "Zona de ejemplo 1",
-        "umbral_mm": 40,
-        "descripcion": "Zona de prueba. Reemplazar por una zona real."
+        "id": "rio-pove-santa-martha",
+        "nombre": "Rivera del Río Pove / Coop. Santa Martha",
+        "cuerpo_agua": "Río Pove",
+        "umbral_mm": 35,
+        "descripcion": "Sector bajo junto al cauce del Río Pove con acumulación rápida de escorrentía en lluvias sostenidas.",
+        "recomendacion": "Evitar cruzar puentes bajos y mantenerse atento al nivel del río."
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [[
-          [-79.167, -0.247], [-79.163, -0.247], [-79.163, -0.243], [-79.167, -0.243], [-79.167, -0.247]
+          [-79.1695, -0.2588],
+          [-79.1620, -0.2588],
+          [-79.1620, -0.2535],
+          [-79.1695, -0.2535],
+          [-79.1695, -0.2588]
         ]]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "id": "zona-ejemplo-2",
-        "nombre": "Zona de ejemplo 2",
-        "umbral_mm": 70,
-        "descripcion": "Zona de prueba. Reemplazar por una zona real."
+        "id": "estero-code-av-chone",
+        "nombre": "Av. Chone / Estero Code",
+        "cuerpo_agua": "Estero Code",
+        "umbral_mm": 45,
+        "descripcion": "Corredor vial propenso a encharcamientos y desbordamientos del estero durante aguaceros fuertes.",
+        "recomendacion": "Buscar vías alternas y no transitar por pasos anegados."
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [[
-          [-79.182, -0.264], [-79.178, -0.264], [-79.178, -0.260], [-79.182, -0.260], [-79.182, -0.264]
+          [-79.1885, -0.2532],
+          [-79.1810, -0.2532],
+          [-79.1810, -0.2485],
+          [-79.1885, -0.2485],
+          [-79.1885, -0.2532]
         ]]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "id": "zona-ejemplo-3",
-        "nombre": "Zona de ejemplo 3",
-        "umbral_mm": 110,
-        "descripcion": "Zona de prueba. Reemplazar por una zona real."
+        "id": "plan-vivienda-municipal",
+        "nombre": "Plan de Vivienda Municipal",
+        "cuerpo_agua": "Estero Pove / Drenaje pluvial",
+        "umbral_mm": 55,
+        "descripcion": "Zona residencial con puntos de saturación de alcantarillado pluvial tras lluvias prolongadas.",
+        "recomendacion": "Resguardar pertenencias en niveles altos y ubicar el punto seguro más cercano."
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [[
-          [-79.192, -0.252], [-79.188, -0.252], [-79.188, -0.248], [-79.192, -0.248], [-79.192, -0.252]
+          [-79.1835, -0.2645],
+          [-79.1760, -0.2645],
+          [-79.1760, -0.2595],
+          [-79.1835, -0.2595],
+          [-79.1835, -0.2645]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "sector-rio-verde",
+        "nombre": "Sector Río Verde / Av. Río Toachi",
+        "cuerpo_agua": "Río Verde",
+        "umbral_mm": 65,
+        "descripcion": "Cruce vial y zona comercial susceptible a crecidas cuando confluyen lluvias en la cuenca alta.",
+        "recomendacion": "Evitar circular cerca de márgenes del río y seguir rutas de evacuación."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.1670, -0.2478],
+          [-79.1605, -0.2478],
+          [-79.1605, -0.2428],
+          [-79.1670, -0.2428],
+          [-79.1670, -0.2478]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "coop-juan-eulogio",
+        "nombre": "Cooperativa Juan Eulogio",
+        "cuerpo_agua": "Quebradas y esteros secundarios",
+        "umbral_mm": 75,
+        "descripcion": "Sector con calles secundarias que acumulan agua cuando el volumen de lluvia supera niveles moderados.",
+        "recomendacion": "Desconectar energía en áreas bajas si ingresa agua y evacuar a zona segura."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.1765, -0.2705],
+          [-79.1690, -0.2705],
+          [-79.1690, -0.2650],
+          [-79.1765, -0.2650],
+          [-79.1765, -0.2705]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bypass-quito-quevedo",
+        "nombre": "Anillo Vial / Bypass Quito–Quevedo",
+        "cuerpo_agua": "Drenaje vial y estero",
+        "umbral_mm": 85,
+        "descripcion": "Tramo perimetral donde la escorrentía intensa reduce visibilidad y puede anegar carriles.",
+        "recomendacion": "Evitar desplazamientos innecesarios y usar el mapa de rutas seguras."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.1565, -0.2605],
+          [-79.1495, -0.2605],
+          [-79.1495, -0.2545],
+          [-79.1565, -0.2545],
+          [-79.1565, -0.2605]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "coop-17-diciembre",
+        "nombre": "Cooperativa 17 de Diciembre / Av. Quevedo",
+        "cuerpo_agua": "Estero Chigüilpe",
+        "umbral_mm": 95,
+        "descripcion": "Sector sur con acumulación progresiva ante tormentas fuertes y drenaje exigido.",
+        "recomendacion": "Preparar mochila de emergencia y evacuar hacia el Parque de la Juventud si sube el nivel."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.1665, -0.2695],
+          [-79.1595, -0.2695],
+          [-79.1595, -0.2640],
+          [-79.1665, -0.2640],
+          [-79.1665, -0.2695]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "sector-la-lorena",
+        "nombre": "Sector La Lorena / Av. Abraham Calazacón",
+        "cuerpo_agua": "Escorrentía urbana",
+        "umbral_mm": 115,
+        "descripcion": "Zona que presenta acumulación principalmente en escenarios de lluvia extrema.",
+        "recomendacion": "Permanecer en zonas elevadas y seguir únicamente comunicados oficiales."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.1815, -0.2445],
+          [-79.1745, -0.2445],
+          [-79.1745, -0.2395],
+          [-79.1815, -0.2395],
+          [-79.1815, -0.2445]
         ]]
       }
     }
