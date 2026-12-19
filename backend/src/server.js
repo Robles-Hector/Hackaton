@@ -9,7 +9,7 @@ const dotenv = require('dotenv');
 
 // Carga variables de entorno desde la raíz del repo y/o backend/.env
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../.env'), override: true });
 
 const db = require('./db');
 const { analizarFoto } = require('./ia');
@@ -189,6 +189,37 @@ function construirRutaRespaldo(origen, destino, aviso) {
 app.use('/api/simulador', simuladorRouter);
 app.use('/api/verificar', verificadorRouter);
 
+// ==================== RUTAS DE IA DE MAIGUA ====================
+
+// Análisis visual independiente para ciudadanos y pruebas del módulo.
+app.post('/api/ia/foto', upload.single('foto'), async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: 'Adjunta una fotografía.' });
+  }
+
+  const tipoRaw = String(req.body.tipo || 'otro').toLowerCase().trim();
+  const tipo = TIPOS_VALIDOS.has(tipoRaw) ? tipoRaw : 'otro';
+
+  try {
+    const resultado = await analizarFoto(req.file.path, tipo);
+    return res.json({
+      tipo,
+      foto: `/uploads/${req.file.filename}`,
+      ...resultado
+    });
+  } catch (error) {
+    console.error('Error en POST /api/ia/foto:', error);
+    return res.status(502).json({
+      tipo,
+      foto: `/uploads/${req.file.filename}`,
+      verificado: false,
+      gravedad: null,
+      explicacion:
+        'No fue posible completar el análisis automático. El reporte no fue eliminado.'
+    });
+  }
+});
+
 // ==================== RUTAS DE HÉCTOR ====================
 
 // GET /api/reportes - Reportes de las últimas 24 horas
@@ -199,6 +230,31 @@ app.get('/api/reportes', (_req, res) => {
   } catch (error) {
     console.error('Error al listar reportes:', error);
     res.status(500).json({ error: 'No se pudieron obtener los reportes.' });
+  }
+});
+
+// Consulta puntual utilizada por enlaces de automatizaciones.
+app.get('/api/reportes/:id', (req, res) => {
+  const id = Number.parseInt(req.params.id, 10);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'Identificador de reporte inválido.' });
+  }
+
+  try {
+    const reporte = db
+      .prepare(
+        `SELECT id, tipo, descripcion, lat, lng, foto, gravedad, verificado, fecha
+         FROM reportes
+         WHERE id = ?`
+      )
+      .get(id);
+    if (!reporte) {
+      return res.status(404).json({ error: 'Reporte no encontrado.' });
+    }
+    return res.json(reporte);
+  } catch (error) {
+    console.error('Error al consultar reporte:', error);
+    return res.status(500).json({ error: 'No se pudo consultar el reporte.' });
   }
 });
 
@@ -228,10 +284,16 @@ app.post('/api/reportes', upload.single('foto'), async (req, res) => {
 
     const reporteId = insert.lastInsertRowid;
 
-    // Llama a analizarFoto(rutaFoto, tipo) del módulo de IA (Maigua)
+    // Llama a analizarFoto(rutaFoto, tipo) del módulo de IA (Maigua).
+    let analisisIA = null;
     if (req.file) {
       try {
         const resultadoIA = await analizarFoto(req.file.path, tipo);
+        analisisIA = {
+          coincide: Boolean(resultadoIA?.verificado),
+          gravedad: resultadoIA?.gravedad || null,
+          explicacion: resultadoIA?.explicacion || ''
+        };
         const verificado = resultadoIA?.verificado ? 1 : 0;
         const gravedadRaw = resultadoIA?.gravedad
           ? String(resultadoIA.gravedad).toLowerCase()
@@ -243,6 +305,11 @@ app.post('/api/reportes', upload.single('foto'), async (req, res) => {
         ).run(verificado, gravedad, reporteId);
       } catch (errIA) {
         console.warn('Error al analizar foto con IA (continúa sin verificar):', errIA.message);
+        analisisIA = {
+          coincide: false,
+          gravedad: null,
+          explicacion: 'No fue posible completar el análisis automático.'
+        };
       }
     }
 
@@ -255,7 +322,9 @@ app.post('/api/reportes', upload.single('foto'), async (req, res) => {
       .get(reporteId);
 
     // Emite en tiempo real a todos los clientes conectados
-    io.emit('nuevo_reporte', reporte);
+    const reporteConIA = analisisIA ? { ...reporte, analisis_ia: analisisIA } : reporte;
+
+    io.emit('nuevo_reporte', reporteConIA);
 
     // Envía el reporte al webhook de n8n sin bloquear la respuesta si falla
     const webhookUrl = process.env.N8N_WEBHOOK_REPORTE;
@@ -263,14 +332,14 @@ app.post('/api/reportes', upload.single('foto'), async (req, res) => {
       fetch(webhookUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(reporte),
+        body: JSON.stringify(reporteConIA),
         signal: AbortSignal.timeout(5000)
       }).catch((errWebhook) => {
         console.warn('No se pudo notificar a n8n:', errWebhook.message);
       });
     }
 
-    res.status(201).json(reporte);
+    res.status(201).json(reporteConIA);
   } catch (error) {
     console.error('Error al crear reporte:', error);
     res.status(500).json({ error: 'No se pudo guardar el reporte.' });
