@@ -1,0 +1,50 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zona-ejemplo-1",
+        "nombre": "Zona de ejemplo 1",
+        "umbral_mm": 40,
+        "descripcion": "Zona de prueba. Reemplazar por una zona real."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.167, -0.247], [-79.163, -0.247], [-79.163, -0.243], [-79.167, -0.243], [-79.167, -0.247]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zona-ejemplo-2",
+        "nombre": "Zona de ejemplo 2",
+        "umbral_mm": 70,
+        "descripcion": "Zona de prueba. Reemplazar por una zona real."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.182, -0.264], [-79.178, -0.264], [-79.178, -0.260], [-79.182, -0.260], [-79.182, -0.264]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zona-ejemplo-3",
+        "nombre": "Zona de ejemplo 3",
+        "umbral_mm": 110,
+        "descripcion": "Zona de prueba. Reemplazar por una zona real."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.192, -0.252], [-79.188, -0.252], [-79.188, -0.248], [-79.192, -0.248], [-79.192, -0.252]
+        ]]
+      }
+    }
+  ]
+}
