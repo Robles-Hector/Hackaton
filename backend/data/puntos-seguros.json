@@ -1,32 +1,50 @@
 [
   {
     "id": 1,
-    "nombre": "Parque Zaracay (Centro)",
-    "lat": -0.2528,
-    "lng": -79.1715
+    "nombre": "Coliseo Tsáchila (Albergue / Acogida Temporal)",
+    "tipo": "Coliseo / Albergue referencial",
+    "sector": "Av. Quitumbez, Coop. Banco de Fomento (Chigüilpe)",
+    "lat": -0.25011,
+    "lng": -79.14946
   },
   {
     "id": 2,
     "nombre": "Recinto Ferial Dr. Alfonso Torres Ordóñez",
-    "lat": -0.2442,
-    "lng": -79.1605
+    "tipo": "Recinto ferial / Centro de acopio y evacuación",
+    "sector": "Parroquia Zaracay",
+    "lat": -0.24599,
+    "lng": -79.15495
   },
   {
     "id": 3,
-    "nombre": "Parque de la Juventud",
-    "lat": -0.2615,
-    "lng": -79.1658
+    "nombre": "Parque Zaracay (Punto de Encuentro Central)",
+    "tipo": "Espacio público abierto",
+    "sector": "Centro de Santo Domingo",
+    "lat": -0.25475,
+    "lng": -79.16881
   },
   {
     "id": 4,
-    "nombre": "Terminal Terrestre de Santo Domingo",
-    "lat": -0.2498,
-    "lng": -79.1538
+    "nombre": "Parque de la Juventud y la Familia",
+    "tipo": "Parque amplio / Zona de encuentro",
+    "sector": "Parroquia Chigüilpe",
+    "lat": -0.24775,
+    "lng": -79.14846
   },
   {
     "id": 5,
-    "nombre": "Parque Ecológico Bombolí (Zona Alta)",
-    "lat": -0.2485,
-    "lng": -79.1802
+    "nombre": "Estadio Olímpico Etho Vega Baquero",
+    "tipo": "Complejo deportivo / Evacuación masiva",
+    "sector": "Av. Los Anturios, Coop. Banco de Fomento (Chigüilpe)",
+    "lat": -0.24974,
+    "lng": -79.14794
+  },
+  {
+    "id": 6,
+    "nombre": "Parque Ecológico Cerro Bombolí (Zona Alta)",
+    "tipo": "Zona elevada libre de inundación urbana",
+    "sector": "Sector Bombolí",
+    "lat": -0.24765,
+    "lng": -79.1921
   }
 ]

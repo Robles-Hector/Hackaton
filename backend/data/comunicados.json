@@ -1,17 +1,59 @@
 {
-  "comunicados": [],
+  "comunicados": [
+    {
+      "entidad": "Instituto Nacional de Meteorología e Hidrología (INAMHI)",
+      "titulo": "Advertencia Meteorológica por lluvias intensas y tormentas eléctricas",
+      "fecha": "2026-12-15",
+      "resumen": "El INAMHI advierte la ocurrencia de lluvias entre fuertes e intensas con tormentas eléctricas en la región Litoral e Interandina occidental, incluyendo Santo Domingo de los Tsáchilas, con probabilidad de acumulación de agua en vías y viviendas, neblina y crecidas o desbordamientos de cuerpos de agua.",
+      "url": "https://www.inamhi.gob.ec/pronostico/advertencia.pdf"
+    },
+    {
+      "entidad": "Secretaría Nacional de Gestión de Riesgos (SNGR)",
+      "titulo": "SitRep N.° 12 – Época Lluviosa en Santo Domingo de los Tsáchilas",
+      "fecha": "2025-07-02",
+      "resumen": "Informe oficial de situación por época lluviosa en Santo Domingo de los Tsáchilas bajo estado de Alerta Naranja, documentando deslizamientos e inundaciones atendidos en coordinación con el COE, GAD municipales y organismos de respuesta. No dispone evacuación obligatoria generalizada de toda la ciudad, sino acciones focalizadas en zonas de riesgo.",
+      "url": "https://www.gestionderiesgos.gob.ec/wp-content/uploads/2025/07/Sitrep-Nro.12-Epoca-Lluviosa-SDT-02072025.pdf"
+    },
+    {
+      "entidad": "Servicio Integrado de Seguridad ECU 911",
+      "titulo": "El ECU 911 coordinó la atención de 59 emergencias por época invernal en el último fin de semana",
+      "fecha": "2025-04-14",
+      "resumen": "El ECU 911 coordinó 59 emergencias a escala nacional por la época lluviosa, ubicando a Santo Domingo de los Tsáchilas entre las provincias con mayor número de reportes atendidos por deslizamientos e inundaciones urbanas junto con Bomberos, Policía Nacional y Gestión de Riesgos.",
+      "url": "https://www.ecu911.gob.ec/el-ecu-911-coordino-la-atencion-de-59-emergencias-por-epoca-invernal-en-el-ultimo-fin-de-semana/"
+    },
+    {
+      "entidad": "Servicio Integrado de Seguridad ECU 911",
+      "titulo": "ECU 911 coordina la limpieza de derrumbe en la vía Alóag – Santo Domingo",
+      "fecha": "2024-01-25",
+      "resumen": "Un deslizamiento de tierra en el kilómetro 71 de la vía Alóag – Santo Domingo motivó el cierre temporal de ese tramo y labores coordinadas de limpieza; las autoridades recomendaron utilizar rutas alternas habilitadas como la vía Las Mercedes – San Miguel de los Bancos y consultar el estado vial oficial antes de viajar.",
+      "url": "https://www.ecu911.gob.ec/ecu-911-coordina-la-limpieza-de-derrumbe-en-la-via-aloag-santo-domingo/"
+    },
+    {
+      "entidad": "Secretaría Nacional de Gestión de Riesgos (SNGR)",
+      "titulo": "Más de 5.600 personas afectadas por las lluvias reciben asistencia humanitaria del Gobierno Nacional",
+      "fecha": "2024-03-15",
+      "resumen": "La Secretaría Nacional de Gestión de Riesgos, en articulación con los Gobiernos Autónomos Descentralizados (incluyendo Santo Domingo), coordina la entrega de kits de asistencia humanitaria y la activación de alojamientos temporales y albergues cuando las familias deben evacuar zonas vulnerables.",
+      "url": "https://www.gestionderiesgos.gob.ec/ayudahumanitaria1705familias/"
+    }
+  ],
   "fuentes": [
     {
       "entidad": "Servicio Nacional de Gestión de Riesgos y Emergencias",
       "nombre": "Gestión de Riesgos Ecuador",
       "url": "https://www.gestionderiesgos.gob.ec/",
-      "descripcion": "Portal institucional para consultar alertas y comunicados de gestión de riesgos."
+      "descripcion": "Portal institucional para consultar alertas, SitRep y comunicados de gestión de riesgos."
     },
     {
       "entidad": "Instituto Nacional de Meteorología e Hidrología",
       "nombre": "INAMHI",
       "url": "https://www.inamhi.gob.ec/",
-      "descripcion": "Avisos y pronósticos meteorológicos e hidrológicos."
+      "descripcion": "Avisos, advertencias meteorológicas y pronósticos hidrológicos oficiales."
+    },
+    {
+      "entidad": "Servicio Integrado de Seguridad ECU 911",
+      "nombre": "ECU 911 Ecuador",
+      "url": "https://www.ecu911.gob.ec/",
+      "descripcion": "Estado de vías y reportes oficiales de emergencias atendidas en territorio."
     },
     {
       "entidad": "Gobierno Autónomo Descentralizado Provincial de Santo Domingo de los Tsáchilas",
@@ -20,5 +62,5 @@
       "descripcion": "Información y comunicados institucionales de la provincia."
     }
   ],
-  "instrucciones": "Agregar en comunicados únicamente avisos oficiales concretos, con entidad, título, fecha, resumen fiel y URL pública. No registrar rumores como comunicados."
+  "instrucciones": "Agregar en comunicados únicamente avisos oficiales concretos, con entidad, título, fecha, resumen fiel y URL pública verificada (.gob.ec). No registrar rumores como comunicados."
 }

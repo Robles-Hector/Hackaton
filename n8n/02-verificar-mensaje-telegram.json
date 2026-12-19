@@ -13,7 +13,7 @@
       "type": "n8n-nodes-base.telegramTrigger",
       "typeVersion": 1.1,
       "position": [
-        220,
+        200,
         300
       ],
       "credentials": {
@@ -25,26 +25,60 @@
     },
     {
       "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "texto-minimo",
+              "leftValue": "={{ ($json.message?.text || $json.message?.caption || '').trim().length }}",
+              "rightValue": 12,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "maigua-validar-texto",
+      "name": "¿Mensaje verificable (>= 12 chars)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        430,
+        300
+      ]
+    },
+    {
+      "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:3000/api/verificar",
+        "url": "={{ ($env.RUTASEGURA_BACKEND_URL || 'http://host.docker.internal:3000') + '/api/verificar' }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ { texto: $json.message.text || '' } }}",
-        "options": {}
+        "jsonBody": "={{ { texto: ($json.message?.text || $json.message?.caption || '').trim() } }}",
+        "options": {
+          "timeout": 25000
+        }
       },
       "id": "maigua-consultar-api",
       "name": "Consultar verificador del backend",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        500,
-        300
+        680,
+        240
       ]
     },
     {
       "parameters": {
         "chatId": "={{ $('Recibir mensaje de Telegram').item.json.message.chat.id }}",
-        "text": "={{ '🔎 RUTASEGURA SD\\nResultado: ' + String($json.veredicto || 'dudoso').toUpperCase() + '\\n' + ($json.explicacion || 'No hay evidencia suficiente.') + (($json.fuentes || []).length ? '\\n\\nFuentes:\\n' + ($json.fuentes.map(f => (f.titulo || f.nombre || 'Fuente') + ': ' + f.url).join('\\n')) : '\\n\\nFuentes disponibles: consulta los portales institucionales configurados.') + '\\n\\nConfirma siempre en fuentes oficiales antes de compartir.' }}",
+        "text": "={{ '🔎 RUTASEGURA SD\\nResultado: ' + String($json.veredicto || 'dudoso').toUpperCase() + '\\n\\n' + ($json.explicacion || 'No hay evidencia suficiente.') + (($json.fuentes || []).length ? '\\n\\nFuentes oficiales:\\n' + ($json.fuentes.map(f => '• ' + (f.titulo || f.nombre || 'Fuente') + ': ' + f.url).join('\\n')) : '\\n\\nConsulta siempre los portales oficiales (Gestión de Riesgos, INAMHI y ECU 911).') + '\\n\\nNo compartas cadenas sin confirmar.' }}",
         "additionalFields": {}
       },
       "id": "maigua-responder-telegram",
@@ -52,8 +86,29 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        780,
-        300
+        940,
+        240
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "CONFIGURAR_CREDENCIAL",
+          "name": "Telegram RutaSegura"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Recibir mensaje de Telegram').item.json.message.chat.id }}",
+        "text": "👋 Soy el bot verificador de RutaSegura SD.\n\nReenvíame o escribe un mensaje/rumor de al menos 12 caracteres sobre lluvias, vías o emergencias en Santo Domingo para contrastarlo con comunicados oficiales.",
+        "additionalFields": {}
+      },
+      "id": "maigua-ayuda-telegram",
+      "name": "Responder instrucciones",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        420
       ],
       "credentials": {
         "telegramApi": {
@@ -68,7 +123,25 @@
       "main": [
         [
           {
+            "node": "¿Mensaje verificable (>= 12 chars)?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Mensaje verificable (>= 12 chars)?": {
+      "main": [
+        [
+          {
             "node": "Consultar verificador del backend",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder instrucciones",
             "type": "main",
             "index": 0
           }
