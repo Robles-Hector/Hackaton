@@ -1,0 +1,99 @@
+{
+  "name": "RutaSegura SD - Verificar rumor por Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "maigua-telegram-trigger",
+      "name": "Recibir mensaje de Telegram",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "CONFIGURAR_CREDENCIAL",
+          "name": "Telegram RutaSegura"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/api/verificar",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { texto: $json.message.text || '' } }}",
+        "options": {}
+      },
+      "id": "maigua-consultar-api",
+      "name": "Consultar verificador del backend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Recibir mensaje de Telegram').item.json.message.chat.id }}",
+        "text": "={{ '🔎 RUTASEGURA SD\\nResultado: ' + String($json.veredicto || 'dudoso').toUpperCase() + '\\n' + ($json.explicacion || 'No hay evidencia suficiente.') + (($json.fuentes || []).length ? '\\n\\nFuentes:\\n' + ($json.fuentes.map(f => (f.titulo || f.nombre || 'Fuente') + ': ' + f.url).join('\\n')) : '\\n\\nFuentes disponibles: consulta los portales institucionales configurados.') + '\\n\\nConfirma siempre en fuentes oficiales antes de compartir.' }}",
+        "additionalFields": {}
+      },
+      "id": "maigua-responder-telegram",
+      "name": "Responder resultado",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "CONFIGURAR_CREDENCIAL",
+          "name": "Telegram RutaSegura"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Recibir mensaje de Telegram": {
+      "main": [
+        [
+          {
+            "node": "Consultar verificador del backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar verificador del backend": {
+      "main": [
+        [
+          {
+            "node": "Responder resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

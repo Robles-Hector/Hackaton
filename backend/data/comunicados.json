@@ -1,0 +1,24 @@
+{
+  "comunicados": [],
+  "fuentes": [
+    {
+      "entidad": "Servicio Nacional de Gestión de Riesgos y Emergencias",
+      "nombre": "Gestión de Riesgos Ecuador",
+      "url": "https://www.gestionderiesgos.gob.ec/",
+      "descripcion": "Portal institucional para consultar alertas y comunicados de gestión de riesgos."
+    },
+    {
+      "entidad": "Instituto Nacional de Meteorología e Hidrología",
+      "nombre": "INAMHI",
+      "url": "https://www.inamhi.gob.ec/",
+      "descripcion": "Avisos y pronósticos meteorológicos e hidrológicos."
+    },
+    {
+      "entidad": "Gobierno Autónomo Descentralizado Provincial de Santo Domingo de los Tsáchilas",
+      "nombre": "Prefectura de Santo Domingo de los Tsáchilas",
+      "url": "https://www.gptsachila.gob.ec/",
+      "descripcion": "Información y comunicados institucionales de la provincia."
+    }
+  ],
+  "instrucciones": "Agregar en comunicados únicamente avisos oficiales concretos, con entidad, título, fecha, resumen fiel y URL pública. No registrar rumores como comunicados."
+}
