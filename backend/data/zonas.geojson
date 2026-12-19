@@ -8,17 +8,24 @@
         "nombre": "Rivera del Río Pove / Coop. Santa Martha",
         "cuerpo_agua": "Río Pove",
         "umbral_mm": 35,
-        "descripcion": "Sector bajo junto al cauce del Río Pove con acumulación rápida de escorrentía en lluvias sostenidas.",
+        "descripcion": "Franja ribereña baja junto al cauce del Río Pove con acumulación rápida de escorrentía en lluvias sostenidas.",
         "recomendacion": "Evitar cruzar puentes bajos y mantenerse atento al nivel del río."
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [[
-          [-79.1695, -0.2588],
-          [-79.1620, -0.2588],
-          [-79.1620, -0.2535],
-          [-79.1695, -0.2535],
-          [-79.1695, -0.2588]
+          [-79.1704, -0.2562],
+          [-79.1688, -0.2584],
+          [-79.1665, -0.2591],
+          [-79.1639, -0.2586],
+          [-79.1618, -0.2572],
+          [-79.1611, -0.2554],
+          [-79.1623, -0.2538],
+          [-79.1645, -0.2531],
+          [-79.1668, -0.2539],
+          [-79.1687, -0.2544],
+          [-79.1701, -0.2551],
+          [-79.1704, -0.2562]
         ]]
       }
     },
@@ -29,17 +36,23 @@
         "nombre": "Av. Chone / Estero Code",
         "cuerpo_agua": "Estero Code",
         "umbral_mm": 45,
-        "descripcion": "Corredor vial propenso a encharcamientos y desbordamientos del estero durante aguaceros fuertes.",
+        "descripcion": "Corredor hídrico y vial propenso a encharcamientos y desbordamientos del estero durante aguaceros fuertes.",
         "recomendacion": "Buscar vías alternas y no transitar por pasos anegados."
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [[
-          [-79.1885, -0.2532],
-          [-79.1810, -0.2532],
-          [-79.1810, -0.2485],
-          [-79.1885, -0.2485],
-          [-79.1885, -0.2532]
+          [-79.1894, -0.2512],
+          [-79.1879, -0.2531],
+          [-79.1852, -0.2538],
+          [-79.1824, -0.2532],
+          [-79.1806, -0.2519],
+          [-79.1803, -0.2501],
+          [-79.1819, -0.2487],
+          [-79.1844, -0.2482],
+          [-79.1869, -0.2489],
+          [-79.1889, -0.2498],
+          [-79.1894, -0.2512]
         ]]
       }
     },
@@ -50,17 +63,23 @@
         "nombre": "Plan de Vivienda Municipal",
         "cuerpo_agua": "Estero Pove / Drenaje pluvial",
         "umbral_mm": 55,
-        "descripcion": "Zona residencial con puntos de saturación de alcantarillado pluvial tras lluvias prolongadas.",
+        "descripcion": "Depresión residencial con puntos de saturación de alcantarillado pluvial tras lluvias prolongadas.",
         "recomendacion": "Resguardar pertenencias en niveles altos y ubicar el punto seguro más cercano."
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [[
-          [-79.1835, -0.2645],
-          [-79.1760, -0.2645],
-          [-79.1760, -0.2595],
-          [-79.1835, -0.2595],
-          [-79.1835, -0.2645]
+          [-79.1842, -0.2624],
+          [-79.1829, -0.2643],
+          [-79.1803, -0.2652],
+          [-79.1774, -0.2646],
+          [-79.1755, -0.2630],
+          [-79.1753, -0.2610],
+          [-79.1769, -0.2595],
+          [-79.1795, -0.2591],
+          [-79.1821, -0.2599],
+          [-79.1839, -0.2610],
+          [-79.1842, -0.2624]
         ]]
       }
     },
@@ -71,17 +90,23 @@
         "nombre": "Sector Río Verde / Av. Río Toachi",
         "cuerpo_agua": "Río Verde",
         "umbral_mm": 65,
-        "descripcion": "Cruce vial y zona comercial susceptible a crecidas cuando confluyen lluvias en la cuenca alta.",
+        "descripcion": "Cruce vial y margen comercial susceptible a crecidas cuando confluyen lluvias en la cuenca alta.",
         "recomendacion": "Evitar circular cerca de márgenes del río y seguir rutas de evacuación."
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [[
-          [-79.1670, -0.2478],
-          [-79.1605, -0.2478],
-          [-79.1605, -0.2428],
-          [-79.1670, -0.2428],
-          [-79.1670, -0.2478]
+          [-79.1678, -0.2456],
+          [-79.1664, -0.2476],
+          [-79.1640, -0.2484],
+          [-79.1614, -0.2477],
+          [-79.1598, -0.2462],
+          [-79.1601, -0.2442],
+          [-79.1618, -0.2428],
+          [-79.1644, -0.2425],
+          [-79.1666, -0.2435],
+          [-79.1677, -0.2445],
+          [-79.1678, -0.2456]
         ]]
       }
     },
@@ -92,17 +117,23 @@
         "nombre": "Cooperativa Juan Eulogio",
         "cuerpo_agua": "Quebradas y esteros secundarios",
         "umbral_mm": 75,
-        "descripcion": "Sector con calles secundarias que acumulan agua cuando el volumen de lluvia supera niveles moderados.",
+        "descripcion": "Sector con calles secundarias en pendiente baja que acumulan agua cuando el volumen de lluvia supera niveles moderados.",
         "recomendacion": "Desconectar energía en áreas bajas si ingresa agua y evacuar a zona segura."
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [[
-          [-79.1765, -0.2705],
-          [-79.1690, -0.2705],
-          [-79.1690, -0.2650],
-          [-79.1765, -0.2650],
-          [-79.1765, -0.2705]
+          [-79.1772, -0.2681],
+          [-79.1758, -0.2702],
+          [-79.1731, -0.2712],
+          [-79.1701, -0.2705],
+          [-79.1684, -0.2688],
+          [-79.1687, -0.2666],
+          [-79.1705, -0.2651],
+          [-79.1732, -0.2647],
+          [-79.1757, -0.2656],
+          [-79.1771, -0.2668],
+          [-79.1772, -0.2681]
         ]]
       }
     },
@@ -119,11 +150,17 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [[
-          [-79.1565, -0.2605],
-          [-79.1495, -0.2605],
-          [-79.1495, -0.2545],
-          [-79.1565, -0.2545],
-          [-79.1565, -0.2605]
+          [-79.1572, -0.2579],
+          [-79.1558, -0.2602],
+          [-79.1531, -0.2611],
+          [-79.1503, -0.2602],
+          [-79.1489, -0.2582],
+          [-79.1494, -0.2559],
+          [-79.1512, -0.2544],
+          [-79.1539, -0.2541],
+          [-79.1561, -0.2552],
+          [-79.1572, -0.2566],
+          [-79.1572, -0.2579]
         ]]
       }
     },
@@ -140,11 +177,17 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [[
-          [-79.1665, -0.2695],
-          [-79.1595, -0.2695],
-          [-79.1595, -0.2640],
-          [-79.1665, -0.2640],
-          [-79.1665, -0.2695]
+          [-79.1672, -0.2670],
+          [-79.1658, -0.2693],
+          [-79.1631, -0.2702],
+          [-79.1603, -0.2694],
+          [-79.1588, -0.2675],
+          [-79.1592, -0.2654],
+          [-79.1610, -0.2640],
+          [-79.1637, -0.2637],
+          [-79.1660, -0.2647],
+          [-79.1672, -0.2659],
+          [-79.1672, -0.2670]
         ]]
       }
     },
@@ -161,11 +204,17 @@
       "geometry": {
         "type": "Polygon",
         "coordinates": [[
-          [-79.1815, -0.2445],
-          [-79.1745, -0.2445],
-          [-79.1745, -0.2395],
-          [-79.1815, -0.2395],
-          [-79.1815, -0.2445]
+          [-79.1822, -0.2422],
+          [-79.1808, -0.2443],
+          [-79.1782, -0.2451],
+          [-79.1755, -0.2444],
+          [-79.1739, -0.2427],
+          [-79.1743, -0.2407],
+          [-79.1762, -0.2394],
+          [-79.1789, -0.2392],
+          [-79.1811, -0.2402],
+          [-79.1822, -0.2412],
+          [-79.1822, -0.2422]
         ]]
       }
     }

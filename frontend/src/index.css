@@ -606,3 +606,449 @@ body,
   color: var(--muted);
   line-height: 1.5;
 }
+
+/* ==================== SIMULADOR VISUAL ==================== */
+
+.sim-contenedor {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 14px 14px 32px;
+}
+
+.sim-aviso-oficial {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.sim-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+.sim-panel-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.sim-medidor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sim-valor-mm {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #0f172a;
+  letter-spacing: -0.03em;
+}
+
+.sim-unidad {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.sim-origen-pill {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #475569;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.sim-btn-meteo {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 15px;
+  background: linear-gradient(135deg, #0284c7, #1d4ed8);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+}
+
+.sim-btn-meteo:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.sim-slider-bloque {
+  margin: 14px 0 12px;
+}
+
+.sim-barra-progreso {
+  height: 8px;
+  width: 100%;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.sim-barra-relleno {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #facc15 45%, #f97316 72%, #dc2626 100%);
+  transition: width 0.18s ease;
+}
+
+.sim-range {
+  width: 100%;
+  accent-color: #0284c7;
+  cursor: pointer;
+}
+
+.sim-escala {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.sim-escenarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sim-escenario-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sim-escenario-btn small {
+  color: #64748b;
+  font-weight: 700;
+}
+
+.sim-escenario-btn.activo {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.sim-escenario-btn.activo small {
+  color: #38bdf8;
+}
+
+.sim-meteo-dato {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: #0369a1;
+}
+
+.sim-aviso-warn {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: #b45309;
+}
+
+.sim-resumen-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 720px) {
+  .sim-resumen-grid {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+.sim-estado-card {
+  border-radius: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+}
+
+.sim-estado-ok {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.sim-estado-bajo {
+  background: #fefce8;
+  border-color: #fef08a;
+  color: #854d0e;
+}
+
+.sim-estado-medio {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #9a3412;
+}
+
+.sim-estado-alto {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.sim-estado-titulo {
+  font-weight: 800;
+  font-size: 0.94rem;
+  margin-bottom: 4px;
+}
+
+.sim-estado-texto {
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.sim-estado-extra {
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.sim-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.sim-kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.sim-kpi strong {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.sim-kpi span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-top: 3px;
+}
+
+.kpi-alto {
+  border-top: 4px solid #dc2626;
+  color: #991b1b;
+}
+
+.kpi-medio {
+  border-top: 4px solid #f97316;
+  color: #9a3412;
+}
+
+.kpi-bajo {
+  border-top: 4px solid #eab308;
+  color: #854d0e;
+}
+
+.sim-error {
+  color: #b91c1c;
+  font-size: 0.86rem;
+  margin-bottom: 8px;
+}
+
+.sim-capas-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.sim-capas-bar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.sim-mapa-marco {
+  position: relative;
+  height: 54vh;
+  min-height: 360px;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+}
+
+.sim-hud-flotante {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 750;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* Efecto visual suave de agua en las zonas SVG de Leaflet */
+.sim-zona-svg {
+  transition: fill-opacity 0.25s ease, stroke-width 0.2s ease;
+}
+
+.sim-zona-svg:hover {
+  fill-opacity: 0.78 !important;
+  stroke-width: 3.5px !important;
+}
+
+@keyframes simPulsoAgua {
+  0%, 100% {
+    fill-opacity: 0.45;
+  }
+  50% {
+    fill-opacity: 0.7;
+  }
+}
+
+.sim-zona-alto {
+  animation: simPulsoAgua 2.4s ease-in-out infinite;
+}
+
+.sim-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 12px 0;
+  font-size: 0.8rem;
+  color: #334155;
+}
+
+.sim-leyenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sim-leyenda-muestra {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  display: inline-block;
+}
+
+.sim-lista-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 8px;
+}
+
+.sim-lista-panel h3 {
+  font-size: 0.94rem;
+  margin-bottom: 10px;
+  color: #0f172a;
+}
+
+.sim-lista-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 680px) {
+  .sim-lista-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.sim-zona-item {
+  text-align: left;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.sim-zona-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+}
+
+.sim-zona-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.sim-zona-item-top strong {
+  font-size: 0.88rem;
+  color: #0f172a;
+}
+
+.sim-zona-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.sim-zona-meta {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #0369a1;
+  margin-top: 4px;
+}
+
+.sim-zona-rec {
+  font-size: 0.78rem;
+  color: #475569;
+  margin-top: 3px;
+  line-height: 1.35;
+}
